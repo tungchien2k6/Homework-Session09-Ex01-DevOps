@@ -1,0 +1,15 @@
+Sai cú pháp khai báo danh sách (List) ở từ khóa stages: 
+Trong GitLab CI, stages bắt buộc phải là một mảng (danh sách các phần tử). 
+Cách viết build_app thụt lề mà không có dấu gạch ngang - ở đầu khiến trình phân tích 
+YAML hiểu đây là một chuỗi văn bản (String) thay vì một mảng, 
+dẫn đến lỗi cú pháp stages config should be an array of strings.
+
+Thiếu từ khóa image (môi trường Java/Gradle): 
+Khi không khai báo image, GitLab Shared Runner mặc định sử dụng một Docker container cơ bản 
+(thường là ruby hoặc alpine) không cài đặt sẵn Java Development Kit (JDK). 
+Khi chạy ./gradlew, hệ thống báo lỗi JAVA_HOME is not set and no 'java' command could be found in your PATH hoặc command not found.
+
+Thiếu bước cấp quyền thực thi cho gradlew (rủi ro thường gặp trên Linux): 
+Nếu tệp gradlew được commit từ máy Windows lên Git, nó thường thiếu quyền thực thi (+x). 
+Khi chạy trên môi trường Linux container của GitLab Runner, 
+lệnh ./gradlew có thể bị từ chối với lỗi Permission denied hoặc không nhận diện được lệnh nếu chưa chạy chmod +x gradlew.
